@@ -361,7 +361,7 @@ export function CollaborationsAdminClient() {
                           </p>
                         ) : null}
                         {p.mou_expiry_date && (
-                          <p className="text-[0.65rem] text-amber-700 dark:text-amber-300">
+                          <p className="text-[0.65rem] text-[#7C4A03] dark:text-amber-300">
                             MoU Expiry: {p.mou_expiry_date}
                           </p>
                         )}

@@ -412,13 +412,13 @@ export function FinanceClient() {
             label: "Outstanding Receivables",
             value: formatINR(summary.outstandingReceivables),
             note: "Unpaid invoice balances",
-            accent: "text-amber-700 dark:text-amber-300",
+            accent: "text-[#7C4A03] dark:text-amber-300",
           },
           {
             label: "Outstanding Payables",
             value: formatINR(summary.outstandingPayables),
             note: "Pending expenses & suppliers",
-            accent: "text-amber-700 dark:text-amber-300",
+            accent: "text-[#7C4A03] dark:text-amber-300",
           },
         ].map((kpi) => (
           <div key={kpi.label} className="admin-card p-4 space-y-1.5">
@@ -644,7 +644,9 @@ export function FinanceClient() {
                     </td>
                     <td
                       className={`py-3 px-3 text-right font-mono font-medium whitespace-nowrap ${
-                        row.paymentStatus === "REVERSED" ? "line-through opacity-60" : ""
+                        row.paymentStatus === "REVERSED"
+                          ? "line-through text-[var(--admin-text-muted)]"
+                          : ""
                       }`}
                     >
                       {row.kind === "INCOME" ? "+" : "−"} {formatINR(row.amount)}
