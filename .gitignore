@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Confidential exports & test artifacts
+*-export.csv
+*-export.json
+playwright-report/
+test-results/

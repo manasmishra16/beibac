@@ -1,26 +1,247 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --beibac-burgundy: #682D40;
+  --beibac-burgundy-deep: #4E1F2E;
+  --beibac-ivory: #FAF7F2;
+  --beibac-ivory-warm: #F3EDE3;
+  --beibac-gold: #C6A66B;
+  --beibac-gold-muted: #785B25;
+  --beibac-sage: #81947D;
+  --beibac-sage-deep: #4E604B;
+  --beibac-charcoal: #242424;
+  --beibac-charcoal-soft: #4A4744;
+  --beibac-border: rgba(36, 36, 36, 0.12);
+  --beibac-border-strong: rgba(36, 36, 36, 0.24);
+  --beibac-surface: #FFFFFF;
+
+  --font-scale-factor: 1;
+}
+
+/* High Contrast Mode (WCAG AAA-oriented override) */
+html[data-contrast="high"] {
+  --beibac-burgundy: #4A1426;
+  --beibac-burgundy-deep: #2D0915;
+  --beibac-ivory: #FFFFFF;
+  --beibac-ivory-warm: #F4F2EE;
+  --beibac-gold: #7A5A1E;
+  --beibac-gold-muted: #5C4314;
+  --beibac-sage: #2F4A2B;
+  --beibac-sage-deep: #1E331B;
+  --beibac-charcoal: #000000;
+  --beibac-charcoal-soft: #1A1A1A;
+  --beibac-border: rgba(0, 0, 0, 0.45);
+  --beibac-border-strong: #000000;
+  --beibac-surface: #FFFFFF;
+}
+
+/* Adjustable Typography Scales */
+html[data-font-scale="default"] {
+  font-size: 16px;
+}
+
+html[data-font-scale="large"] {
+  font-size: 18px;
+}
+
+html[data-font-scale="xlarge"] {
+  font-size: 20px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-burgundy: var(--beibac-burgundy);
+  --color-burgundy-deep: var(--beibac-burgundy-deep);
+  --color-ivory: var(--beibac-ivory);
+  --color-ivory-warm: var(--beibac-ivory-warm);
+  --color-gold: var(--beibac-gold);
+  --color-gold-muted: var(--beibac-gold-muted);
+  --color-sage: var(--beibac-sage);
+  --color-sage-deep: var(--beibac-sage-deep);
+  --color-charcoal: var(--beibac-charcoal);
+  --color-charcoal-soft: var(--beibac-charcoal-soft);
+  --color-surface: var(--beibac-surface);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--beibac-ivory);
+  color: var(--beibac-charcoal);
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--beibac-ivory);
+  color: var(--beibac-charcoal);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Editorial Selection */
+::selection {
+  background-color: var(--beibac-burgundy);
+  color: var(--beibac-ivory);
+}
+
+/* WCAG 2.2 AA Focus Indicators */
+:focus-visible {
+  outline: 2px solid var(--beibac-burgundy);
+  outline-offset: 3px;
+}
+
+.dark-surface :focus-visible,
+[data-surface="dark"] :focus-visible {
+  outline-color: var(--beibac-gold);
+}
+
+/* Skip Link */
+.skip-to-content {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  background-color: var(--beibac-burgundy);
+  color: var(--beibac-ivory);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: top 150ms ease;
+}
+
+.skip-to-content:focus {
+  top: 1rem;
+}
+
+/* Subtle organic fabric drift for hero editorial atmosphere */
+@keyframes fabricDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.5%, -1%, 0) scale(1.02);
+  }
+}
+
+.animate-fabric-drift {
+  animation: fabricDrift 16s ease-in-out infinite;
+}
+
+/* Reduced Motion Support (both OS preference & explicit user toggle) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduced-motion="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Editorial hairline divider utility */
+.hairline-t {
+  border-top: 1px solid var(--beibac-border);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--beibac-border);
+}
+
+/* Print-friendly editorial styling for Event and Article pages */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+
+  a {
+    text-decoration: underline;
+    color: #000000 !important;
+  }
+}
+
+/* ============================================================================
+   BEIBAC Admin HQ Design System Tokens (Light & Dark Themes)
+   ============================================================================ */
+.admin-hq[data-admin-theme="light"] {
+  --admin-bg: #FAF7F2;
+  --admin-surface: #FFFFFF;
+  --admin-surface-alt: #F3EDE3;
+  --admin-sidebar: #1D1A1C;
+  --admin-sidebar-text: #FAF7F2;
+  --admin-text: #242424;
+  --admin-text-muted: #5A5550;
+  --admin-border: rgba(36, 36, 36, 0.11);
+  --admin-border-strong: rgba(36, 36, 36, 0.22);
+  --admin-accent: #682D40;
+  --admin-accent-soft: rgba(104, 45, 64, 0.08);
+  --admin-sage: #4E604B;
+  --admin-sage-soft: rgba(129, 148, 125, 0.16);
+  --admin-gold: #9E7E43;
+}
+
+.admin-hq[data-admin-theme="dark"] {
+  --admin-bg: #131214;
+  --admin-surface: #1B191C;
+  --admin-surface-alt: #232024;
+  --admin-sidebar: #0E0D0F;
+  --admin-sidebar-text: #F7F4EE;
+  --admin-text: #F7F4EE;
+  --admin-text-muted: #B6AFA7;
+  --admin-border: rgba(247, 244, 238, 0.12);
+  --admin-border-strong: rgba(247, 244, 238, 0.24);
+  --admin-accent: #C76D88;
+  --admin-accent-soft: rgba(199, 109, 136, 0.14);
+  --admin-sage: #9AB396;
+  --admin-sage-soft: rgba(154, 179, 150, 0.14);
+  --admin-gold: #DFC48E;
+}
+
+.admin-hq {
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+.admin-card {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.admin-surface-alt {
+  background-color: var(--admin-surface-alt);
+  border: 1px solid var(--admin-border);
 }
