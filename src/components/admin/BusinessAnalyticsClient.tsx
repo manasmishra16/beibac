@@ -105,6 +105,12 @@ interface AnalyticsPayload {
     supplier_type: string;
     outstanding_balance: number;
   }[];
+  products?: { id: string; title: string; category: string; price_amount: number | null }[];
+  variants?: { id: string; product_id: string; available_stock: number; sold_stock: number; returned_stock: number; unit_price: number | null }[];
+  orders?: { id: string; status: string; total_amount: number; created_at: string; delivered_at: string | null }[];
+  orderItems?: { id: string; title: string; quantity: number; returned_quantity: number; line_total: number }[];
+  batches?: { id: string; stage: string; planned_quantity: number; completed_quantity: number }[];
+  productFeedback?: { id: string; satisfaction_rating: number }[];
 }
 
 const COLORS = ["#682D40", "#C6A66B", "#81947D", "#4A202E", "#8C7040", "#5F6F5C"];
@@ -319,6 +325,65 @@ export function BusinessAnalyticsClient() {
     ].filter((x) => x.amount > 0);
   }, [invoices, suppliers]);
 
+  // Phase 6: Real Product, Inventory & Manufacturing Performance KPIs
+  const productPerf = useMemo(() => {
+    const vars = data?.variants ?? [];
+    const ords = data?.orders ?? [];
+    const items = data?.orderItems ?? [];
+    const batches = data?.batches ?? [];
+    const fbs = data?.productFeedback ?? [];
+
+    const inventoryValuation = fromPaise(
+      vars.reduce(
+        (acc, v) => acc + Math.round(Number(v.available_stock || 0) * toPaise(v.unit_price || 0)),
+        0
+      )
+    );
+    const totalSoldQty = items.reduce((a, i) => a + Number(i.quantity || 0), 0);
+    const totalReturnedQty = items.reduce((a, i) => a + Number(i.returned_quantity || 0), 0);
+    const returnRate =
+      totalSoldQty > 0 ? Number(((totalReturnedQty / totalSoldQty) * 100).toFixed(1)) : 0;
+
+    const completedBatches = batches.filter((b) => b.stage === "COMPLETED").length;
+    const prodCompletionRate =
+      batches.length > 0 ? Number(((completedBatches / batches.length) * 100).toFixed(1)) : 0;
+
+    const delivered = ords.filter((o) => o.delivered_at);
+    const avgFulfilmentDays =
+      delivered.length > 0
+        ? Number(
+            (
+              delivered.reduce(
+                (a, o) =>
+                  a +
+                  Math.max(
+                    0,
+                    (new Date(o.delivered_at!).getTime() - new Date(o.created_at).getTime()) /
+                      86400000
+                  ),
+                0
+              ) / delivered.length
+            ).toFixed(1)
+          )
+        : null;
+
+    const avgSatisfaction =
+      fbs.length > 0
+        ? Number(
+            (fbs.reduce((a, f) => a + Number(f.satisfaction_rating || 0), 0) / fbs.length).toFixed(1)
+          )
+        : null;
+
+    return {
+      inventoryValuation,
+      totalSoldQty,
+      returnRate,
+      prodCompletionRate,
+      avgFulfilmentDays,
+      avgSatisfaction,
+    };
+  }, [data]);
+
   // Report Generator Handlers (7 Reports in PDF, Excel, CSV)
   const buildReport = (
     reportKey:
@@ -487,6 +552,29 @@ export function BusinessAnalyticsClient() {
           {error}
         </div>
       )}
+
+      {/* Phase 6: Product, Inventory & Manufacturing Performance Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {[
+          { label: "Inventory Valuation", val: formatINR(productPerf.inventoryValuation) },
+          { label: "Units Sold", val: String(productPerf.totalSoldQty) },
+          { label: "Return Rate", val: `${productPerf.returnRate}%` },
+          { label: "Batch Completion", val: `${productPerf.prodCompletionRate}%` },
+          {
+            label: "Avg Fulfilment",
+            val: productPerf.avgFulfilmentDays !== null ? `${productPerf.avgFulfilmentDays}d` : "—",
+          },
+          {
+            label: "Customer Rating",
+            val: productPerf.avgSatisfaction !== null ? `${productPerf.avgSatisfaction} / 5` : "—",
+          },
+        ].map((k) => (
+          <div key={k.label} className="admin-card p-3.5 space-y-1">
+            <p className="text-[0.62rem] uppercase tracking-[0.14em] text-[var(--admin-text-muted)]">{k.label}</p>
+            <p className="font-serif text-xl">{loading ? "—" : k.val}</p>
+          </div>
+        ))}
+      </div>
 
       {/* 7 Branded Business Reports Generator */}
       <div className="admin-card p-5 space-y-4">

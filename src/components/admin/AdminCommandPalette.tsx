@@ -112,6 +112,8 @@ export function AdminCommandPalette({
     { label: "Create Task / Upcoming Work", icon: ListChecks, action: () => navigate("/admin/upcoming-work?new=1") },
     { label: "Record Transaction", icon: Wallet, action: () => navigate("/admin/finance?new=1") },
     { label: "New Branded Invoice", icon: FileText, action: () => navigate("/admin/invoices?new=1") },
+    { label: "Product Studio & Passports", icon: Plus, action: () => navigate("/admin/products") },
+    { label: "Exhibition Quick Sale (POS)", icon: Plus, action: () => navigate("/admin/orders?pos=1") },
     { label: "Business Analytics & Reports", icon: BarChart3, action: () => navigate("/admin/analytics") },
     { label: "Upload Document", icon: Upload, action: () => navigate("/admin/media") },
     { label: "Open Calendar", icon: Calendar, action: () => navigate("/admin/calendar") },

@@ -22,6 +22,13 @@ export async function GET() {
       partnerRes,
       eventRes,
       supplierRes,
+      prodRes,
+      varRes,
+      ordRes,
+      ordItemRes,
+      batchRes,
+      costRes,
+      fbRes,
     ] = await Promise.all([
       supabase
         .from("revenue_entries")
@@ -56,6 +63,30 @@ export async function GET() {
         .from("suppliers")
         .select("id, name, supplier_type, outstanding_balance")
         .is("deleted_at", null),
+      supabase
+        .from("products")
+        .select("id, title, category, price_amount, workflow_status")
+        .is("deleted_at", null),
+      supabase
+        .from("product_variants")
+        .select("id, product_id, sku, size_label, color_label, available_stock, sold_stock, returned_stock, unit_price"),
+      supabase
+        .from("orders")
+        .select("id, order_number, channel, status, total_amount, created_at, delivered_at")
+        .is("deleted_at", null),
+      supabase
+        .from("order_items")
+        .select("id, order_id, product_id, variant_id, title, quantity, returned_quantity, line_total"),
+      supabase
+        .from("production_batches")
+        .select("id, stage, planned_quantity, completed_quantity, defect_quantity, labour_cost, material_cost")
+        .is("deleted_at", null),
+      supabase
+        .from("product_private_costing")
+        .select("product_id, cost_per_unit, total_manufacturing_cost"),
+      supabase
+        .from("product_feedback")
+        .select("id, product_id, satisfaction_rating"),
     ]);
 
     return NextResponse.json({
@@ -68,6 +99,13 @@ export async function GET() {
       partners: partnerRes.data ?? [],
       events: eventRes.data ?? [],
       suppliers: supplierRes.data ?? [],
+      products: prodRes.data ?? [],
+      variants: varRes.data ?? [],
+      orders: ordRes.data ?? [],
+      orderItems: ordItemRes.data ?? [],
+      batches: batchRes.data ?? [],
+      costing: costRes.data ?? [],
+      productFeedback: fbRes.data ?? [],
     });
   } catch (err) {
     const safe = formatSafeError(err);

@@ -8,10 +8,13 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  Boxes,
   Calendar,
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
+  Factory,
   FileText,
   FolderArchive,
   FolderKanban,
@@ -19,6 +22,7 @@ import {
   Handshake,
   Image as ImageIcon,
   Inbox,
+  Layers,
   LayoutDashboard,
   ListChecks,
   Lock,
@@ -27,8 +31,11 @@ import {
   Moon,
   Package,
   Plus,
+  Ruler,
+  Scissors,
   Search,
   Settings,
+  ShoppingBag,
   Sun,
   Truck,
   User,
@@ -76,10 +83,21 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    title: "Product & Atelier",
+    items: [
+      { label: "Product Studio", href: "/admin/products", icon: Package },
+      { label: "Collections", href: "/admin/collections", icon: Layers },
+      { label: "Inventory", href: "/admin/inventory", icon: Boxes, adminOnly: true },
+      { label: "Raw Materials", href: "/admin/materials", icon: Scissors, adminOnly: true },
+      { label: "Production", href: "/admin/production", icon: Factory, adminOnly: true },
+      { label: "Quality Control", href: "/admin/quality", icon: ClipboardCheck },
+      { label: "Orders & POS", href: "/admin/orders", icon: ShoppingBag, adminOnly: true },
+      { label: "Custom Orders", href: "/admin/custom-orders", icon: Ruler, adminOnly: true },
+    ],
+  },
+  {
     title: "Brand Management",
     items: [
-      { label: "Products", href: "/collections", icon: Package, badge: "Catalog" },
-      { label: "Collections", href: "/collections", icon: Package, badge: "Public" },
       { label: "Media Library", href: "/admin/media", icon: ImageIcon },
       { label: "Website Content", href: "/admin/settings", icon: Globe },
       { label: "Journal", href: "/journal", icon: BookOpen, badge: "Public" },
@@ -423,6 +441,20 @@ export function AdminShell({
                         className="block px-4 py-2 text-xs hover:bg-[var(--admin-accent-soft)]"
                       >
                         Add CRM Contact
+                      </Link>
+                      <Link
+                        href="/admin/products?new=1"
+                        onClick={() => setQuickCreateOpen(false)}
+                        className="block px-4 py-2 text-xs hover:bg-[var(--admin-accent-soft)]"
+                      >
+                        New Product / SKU
+                      </Link>
+                      <Link
+                        href="/admin/orders?pos=1"
+                        onClick={() => setQuickCreateOpen(false)}
+                        className="block px-4 py-2 text-xs hover:bg-[var(--admin-accent-soft)]"
+                      >
+                        Exhibition Quick Sale
                       </Link>
                     </>
                   )}

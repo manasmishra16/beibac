@@ -3,10 +3,12 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import QRCode from "qrcode";
 import {
   Check,
   Heart,
   Info,
+  QrCode,
   Ruler,
   Share2,
   Sparkles,
@@ -30,12 +32,26 @@ export function ProductDetailClient({
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [passportQr, setPassportQr] = useState("");
+  const [comparePos, setComparePos] = useState(50);
 
   const saved = isWishlisted(product.slug);
   const activeImage = product.gallery[activeImgIdx] ?? product.gallery[0];
 
   useEffect(() => {
     recordProductView(product.slug);
+    let active = true;
+    const url = `${window.location.origin}/collections/${product.slug}`;
+    void QRCode.toDataURL(url, {
+      width: 140,
+      margin: 1,
+      color: { dark: "#682D40", light: "#FAF7F2" },
+    }).then((dataUrl) => {
+      if (active) setPassportQr(dataUrl);
+    });
+    return () => {
+      active = false;
+    };
   }, [product.slug, recordProductView]);
 
   useEffect(() => {
@@ -258,6 +274,89 @@ export function ProductDetailClient({
                 {product.materialInfo}
               </p>
             </div>
+
+            {/* Digital Product Passport (QR) */}
+            <div className="py-6 space-y-4">
+              <h2 className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-burgundy font-medium">
+                <QrCode className="w-4 h-4" aria-hidden="true" />
+                Digital Product Passport
+              </h2>
+              <div className="p-5 bg-ivory-warm border border-[var(--beibac-border)] flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                {passportQr && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={passportQr}
+                    alt={`Digital Product Passport QR code for ${product.title}`}
+                    width={112}
+                    height={112}
+                    className="border border-[var(--beibac-border)] bg-ivory p-1 shrink-0"
+                  />
+                )}
+                <div className="space-y-1.5 text-xs text-charcoal-soft">
+                  <p className="font-medium text-charcoal">
+                    Verified BEIBAC Garment Passport · New Delhi Atelier
+                  </p>
+                  <p>
+                    Scan to access this garment&apos;s verified adaptive features, material composition, and care instructions directly from its woven tag.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Before & After Adaptive Comparison Showcase */}
+            {product.gallery.length >= 2 && (
+              <div className="py-6 space-y-3">
+                <h2 className="text-xs uppercase tracking-[0.22em] text-burgundy font-medium">
+                  Conventional vs Adaptive Design Comparison
+                </h2>
+                <p className="text-xs text-charcoal-soft">
+                  Slide to compare editorial views and inspect how BEIBAC replaces restrictive closures with dignified, accessible construction.
+                </p>
+                <div className="relative aspect-[16/10] w-full overflow-hidden border border-[var(--beibac-border)] bg-ivory-warm select-none">
+                  <Image
+                    src={product.gallery[1].src}
+                    alt={`Adaptive view: ${product.gallery[1].alt}`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 48vw"
+                    className="object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 overflow-hidden"
+                    style={{ clipPath: `inset(0 ${100 - comparePos}% 0 0)` }}
+                  >
+                    <Image
+                      src={product.gallery[0].src}
+                      alt={`Editorial view: ${product.gallery[0].alt}`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 48vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div
+                    className="absolute top-0 bottom-0 w-0.5 bg-gold pointer-events-none"
+                    style={{ left: `${comparePos}%` }}
+                    aria-hidden="true"
+                  />
+                  <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-charcoal/80 text-ivory text-[0.62rem] uppercase tracking-[0.14em]">
+                    Silhouette View
+                  </span>
+                  <span className="absolute bottom-3 right-3 px-2.5 py-1 bg-burgundy/90 text-ivory text-[0.62rem] uppercase tracking-[0.14em]">
+                    Adaptive Detail
+                  </span>
+                </div>
+                <label className="block">
+                  <span className="sr-only">Adjust before and after comparison slider</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={comparePos}
+                    onChange={(e) => setComparePos(Number(e.target.value))}
+                    className="w-full accent-[#682D40] cursor-pointer"
+                  />
+                </label>
+              </div>
+            )}
 
             <div className="py-6 space-y-2.5">
               <h2 className="text-xs uppercase tracking-[0.22em] text-burgundy font-medium">
