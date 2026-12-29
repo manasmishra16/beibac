@@ -4,7 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  BarChart3,
   Calendar,
+  FileText,
   FolderKanban,
   Globe,
   History,
@@ -14,6 +16,7 @@ import {
   Search,
   Sun,
   Upload,
+  Wallet,
   X,
 } from "lucide-react";
 import type { AdminCommandResult } from "@/app/api/admin/command-search/route";
@@ -107,6 +110,9 @@ export function AdminCommandPalette({
     { label: "Add Previous Work", icon: History, action: () => navigate("/admin/previous-work?new=1") },
     { label: "Schedule Event", icon: Plus, action: () => navigate("/admin/events") },
     { label: "Create Task / Upcoming Work", icon: ListChecks, action: () => navigate("/admin/upcoming-work?new=1") },
+    { label: "Record Transaction", icon: Wallet, action: () => navigate("/admin/finance?new=1") },
+    { label: "New Branded Invoice", icon: FileText, action: () => navigate("/admin/invoices?new=1") },
+    { label: "Business Analytics & Reports", icon: BarChart3, action: () => navigate("/admin/analytics") },
     { label: "Upload Document", icon: Upload, action: () => navigate("/admin/media") },
     { label: "Open Calendar", icon: Calendar, action: () => navigate("/admin/calendar") },
     { label: "View Public Website", icon: Globe, action: () => navigate("/") },

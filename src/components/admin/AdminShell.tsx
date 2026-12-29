@@ -12,6 +12,7 @@ import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  FileText,
   FolderArchive,
   FolderKanban,
   Globe,
@@ -29,6 +30,7 @@ import {
   Search,
   Settings,
   Sun,
+  Truck,
   User,
   Users,
   Video,
@@ -86,11 +88,13 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: "Business",
     items: [
-      { label: "Enquiries", href: "/admin/dashboard#enquiries", icon: Inbox, adminOnly: true },
-      { label: "Collaborations", href: "/admin/dashboard#enquiries", icon: Handshake, badge: "Phase 5", adminOnly: true },
-      { label: "Contacts", href: "/admin/dashboard#contacts", icon: Users, badge: "Phase 5", adminOnly: true },
-      { label: "Finance", href: "/admin/projects", icon: Wallet, badge: "Project Ledger", adminOnly: true },
-      { label: "Analytics", href: "/admin/dashboard#analytics", icon: BarChart3 },
+      { label: "Enquiries", href: "/admin/enquiries", icon: Inbox, adminOnly: true },
+      { label: "Collaborations", href: "/admin/collaborations", icon: Handshake, adminOnly: true },
+      { label: "Contacts", href: "/admin/contacts", icon: Users, adminOnly: true },
+      { label: "Suppliers", href: "/admin/suppliers", icon: Truck, adminOnly: true },
+      { label: "Finance", href: "/admin/finance", icon: Wallet, adminOnly: true },
+      { label: "Invoices", href: "/admin/invoices", icon: FileText, adminOnly: true },
+      { label: "Analytics & Reports", href: "/admin/analytics", icon: BarChart3, adminOnly: true },
     ],
   },
   {
@@ -396,6 +400,32 @@ export function AdminShell({
                   >
                     Upload Media / Vault File
                   </Link>
+                  {isAdmin && (
+                    <>
+                      <div className="my-1 border-t border-[var(--admin-border)]" />
+                      <Link
+                        href="/admin/finance?new=1"
+                        onClick={() => setQuickCreateOpen(false)}
+                        className="block px-4 py-2 text-xs hover:bg-[var(--admin-accent-soft)]"
+                      >
+                        Record Transaction
+                      </Link>
+                      <Link
+                        href="/admin/invoices?new=1"
+                        onClick={() => setQuickCreateOpen(false)}
+                        className="block px-4 py-2 text-xs hover:bg-[var(--admin-accent-soft)]"
+                      >
+                        New Branded Invoice
+                      </Link>
+                      <Link
+                        href="/admin/contacts?new=1"
+                        onClick={() => setQuickCreateOpen(false)}
+                        className="block px-4 py-2 text-xs hover:bg-[var(--admin-accent-soft)]"
+                      >
+                        Add CRM Contact
+                      </Link>
+                    </>
+                  )}
                 </div>
               )}
             </div>
