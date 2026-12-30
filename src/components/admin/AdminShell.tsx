@@ -276,7 +276,10 @@ export function AdminShell({
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5">
+          <nav
+            data-lenis-prevent
+            className="flex-1 overflow-y-auto overscroll-contain py-4 px-2.5 space-y-5"
+          >
             {NAV_GROUPS.map((group) => {
               const visibleItems = group.items.filter(
                 (i) => !i.adminOnly || isAdmin
