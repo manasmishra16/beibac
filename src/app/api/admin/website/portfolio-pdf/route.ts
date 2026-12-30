@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { getCurrentAuthSession, hasPermission } from "@/lib/auth/rbac";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { renderHtmlToA4Pdf } from "@/lib/pdf/chromium-pdf";
 import { SITE_URL } from "@/lib/seo";
 
 function escapeHtml(raw: string): string {
@@ -365,36 +366,16 @@ export async function POST(request: Request) {
 </body>
 </html>`;
 
-    const { chromium } = await import("playwright");
-    const browser = await chromium.launch({ headless: true });
-    try {
-      const page = await browser.newPage();
-      await page.setContent(html, { waitUntil: "networkidle" });
-      await page.evaluate(async () => {
-        if (document.fonts) await document.fonts.ready;
-      });
-      const pdfBuffer = await page.pdf({
-        format: "A4",
-        printBackground: true,
-        displayHeaderFooter: true,
-        headerTemplate: "<span></span>",
-        footerTemplate:
-          '<div style="width:100%;font-size:8px;color:#666;padding:0 14mm;display:flex;justify-content:space-between;"><span>BEIBAC · New Delhi</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>',
-        margin: { top: "16mm", right: "14mm", bottom: "18mm", left: "14mm" },
-      });
-
-      const filename = `beibac-${docType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${lang}.pdf`;
-      return new NextResponse(new Uint8Array(pdfBuffer), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/pdf",
-          "Content-Disposition": `attachment; filename="${filename}"`,
-          "Cache-Control": "no-store",
-        },
-      });
-    } finally {
-      await browser.close();
-    }
+    const pdfBytes = await renderHtmlToA4Pdf({ html, footerLeft: "BEIBAC · New Delhi" });
+    const filename = `beibac-${docType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${lang}.pdf`;
+    return new NextResponse(new Uint8Array(pdfBytes), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+      },
+    });
   } catch (err) {
     return NextResponse.json(
       { ok: false, message: err instanceof Error ? err.message : "PDF rendering failed." },

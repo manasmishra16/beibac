@@ -6,6 +6,7 @@ import { AccessibilityPanel } from "@/components/layout/AccessibilityPanel";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { FloatingControls } from "@/components/layout/FloatingControls";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { PublicAnalyticsTracker } from "@/components/public/PublicAnalyticsTracker";
 
 export default function PublicLayout({
   children,
@@ -17,6 +18,7 @@ export default function PublicLayout({
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
+      <PublicAnalyticsTracker />
       <BrandIntro />
       <Navbar />
       <main id="main-content" className="flex-1">

@@ -20,6 +20,8 @@ import {
   FolderKanban,
   Globe,
   Handshake,
+  Hash,
+  IdCard,
   Image as ImageIcon,
   Inbox,
   Layers,
@@ -27,16 +29,25 @@ import {
   ListChecks,
   Lock,
   LogOut,
+  Megaphone,
   Menu,
+  MessageSquareQuote,
   Moon,
+  Newspaper,
   Package,
+  Palette,
+  PenSquare,
   Plus,
+  QrCode,
   Ruler,
   Scissors,
   Search,
   Settings,
+  Share2,
   ShoppingBag,
+  Sparkles,
   Sun,
+  TrendingUp,
   Truck,
   User,
   Users,
@@ -104,6 +115,27 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Press Kit & PDFs", href: "/admin/website/press-kit", icon: FileText, adminOnly: true },
       { label: "Link Hub (/links)", href: "/admin/website/link-hub", icon: Globe },
       { label: "Media Library", href: "/admin/media", icon: ImageIcon },
+    ],
+  },
+  {
+    title: "Growth Studio",
+    items: [
+      { label: "Growth Overview", href: "/admin/growth", icon: TrendingUp },
+      { label: "Social Accounts", href: "/admin/growth/accounts", icon: Share2, adminOnly: true },
+      { label: "Content Calendar", href: "/admin/growth/calendar", icon: Calendar },
+      { label: "Post Composer", href: "/admin/growth/composer", icon: PenSquare },
+      { label: "Creative Studio", href: "/admin/growth/creative-studio", icon: Palette },
+      { label: "Campaigns", href: "/admin/growth/campaigns", icon: Megaphone },
+      { label: "Website Analytics", href: "/admin/growth/website-analytics", icon: BarChart3 },
+      { label: "Social Analytics", href: "/admin/growth/analytics", icon: Activity },
+      { label: "Captions & Hashtags", href: "/admin/growth/hashtags", icon: Hash },
+      { label: "QR Campaigns", href: "/admin/growth/qr-campaigns", icon: QrCode },
+      { label: "Digital Card (/card)", href: "/admin/growth/business-card", icon: IdCard },
+      { label: "Media Coverage", href: "/admin/growth/media-coverage", icon: Newspaper },
+      { label: "Brand Mentions", href: "/admin/growth/mentions", icon: MessageSquareQuote },
+      { label: "Opportunities", href: "/admin/growth/opportunities", icon: Sparkles },
+      { label: "Growth Reports", href: "/admin/growth/reports", icon: FileText, adminOnly: true },
+      { label: "Growth Settings", href: "/admin/growth/settings", icon: Settings, adminOnly: true },
     ],
   },
   {
@@ -378,7 +410,7 @@ export function AdminShell({
               <Search className="w-3.5 h-3.5 text-[var(--admin-accent)] shrink-0" aria-hidden="true" />
               <span className="truncate sm:hidden">Search...</span>
               <span className="truncate hidden sm:inline">Command Centre...</span>
-              <kbd className="hidden sm:inline text-[0.62rem] opacity-75 ml-2 font-sans">
+              <kbd className="hidden sm:inline text-[0.68rem] text-[var(--admin-text-muted)] ml-2 font-sans">
                 ⌘K
               </kbd>
             </button>
