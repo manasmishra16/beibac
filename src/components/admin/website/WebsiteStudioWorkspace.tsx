@@ -165,6 +165,25 @@ export function WebsiteStudioWorkspace({ section }: { section: StudioSectionKey 
   });
   const [redirForm, setRedirForm] = useState({ sourcePath: "", destinationPath: "/collections", statusCode: "308" });
   const [brandTagline, setBrandTagline] = useState("Fashion That Adapts To You.");
+  const [storyForm, setStoryForm] = useState({
+    originHeadline: "Born in New Delhi, Crafted for Independence.",
+    mission: "Designing adaptive Indian clothing that honours dignity, sensory comfort, and handmade craftsmanship.",
+    vision: "An inclusive fashion ecosystem where every individual dresses independently and with confidence.",
+    founderMessage: "",
+  });
+  const [contactForm, setContactForm] = useState({
+    city: "New Delhi, India",
+    instagramUrl: "https://www.instagram.com/beibac.in/",
+    linkedinUrl: "https://www.linkedin.com/company/beibac/",
+    publicEmail: "",
+    whatsappNumber: "",
+    hours: "Mon–Sat, 10:00 AM – 6:30 PM IST",
+  });
+  const [siteSettingsForm, setSiteSettingsForm] = useState({
+    defaultLocale: "en",
+    enableBilingualSwitcher: true,
+    footerCopyright: "© 2025–2026 BEIBAC — Brand Embraces Inner Beauty & Confidence.",
+  });
   const [linkHubQr, setLinkHubQr] = useState("");
 
   // Press Kit PDF state
@@ -402,7 +421,7 @@ export function WebsiteStudioWorkspace({ section }: { section: StudioSectionKey 
           )}
 
           {/* BRANDING */}
-          {(section === "branding" || section === "story" || section === "contact" || section === "settings") && (
+          {section === "branding" && (
             <div className="space-y-5 text-xs">
               <h1 className="font-serif text-2xl">Brand Identity &amp; Design Tokens</h1>
               <div className="admin-card p-5 space-y-4">
@@ -450,6 +469,114 @@ export function WebsiteStudioWorkspace({ section }: { section: StudioSectionKey 
                   </button>
                 </form>
               </div>
+            </div>
+          )}
+
+          {/* OUR STORY EDITOR */}
+          {section === "story" && (
+            <div className="space-y-5 text-xs">
+              <h1 className="font-serif text-2xl">Our Story Editorial Manager</h1>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await postModule(
+                    { module: "branding", settingKey: "our_story", settingValue: storyForm },
+                    "Our Story content saved to Supabase."
+                  );
+                }}
+                className="admin-card p-6 space-y-4 max-w-3xl"
+              >
+                <div>
+                  <label htmlFor="story-headline" className="block mb-1">Origin Headline</label>
+                  <input id="story-headline" type="text" value={storyForm.originHeadline} onChange={(e) => setStoryForm({ ...storyForm, originHeadline: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                </div>
+                <div>
+                  <label htmlFor="story-mission" className="block mb-1">Mission Statement</label>
+                  <textarea id="story-mission" rows={2} value={storyForm.mission} onChange={(e) => setStoryForm({ ...storyForm, mission: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                </div>
+                <div>
+                  <label htmlFor="story-vision" className="block mb-1">Vision Statement</label>
+                  <textarea id="story-vision" rows={2} value={storyForm.vision} onChange={(e) => setStoryForm({ ...storyForm, vision: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                </div>
+                <div>
+                  <label htmlFor="story-founder" className="block mb-1">Founder Message (optional — leave blank if unapproved)</label>
+                  <textarea id="story-founder" rows={3} value={storyForm.founderMessage} onChange={(e) => setStoryForm({ ...storyForm, founderMessage: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                </div>
+                <button type="submit" disabled={!data.isSuperAdmin} className="px-5 py-2 bg-burgundy text-ivory uppercase tracking-[0.14em] disabled:opacity-40 cursor-pointer">
+                  Save Our Story
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* CONTACT DETAILS EDITOR */}
+          {section === "contact" && (
+            <div className="space-y-5 text-xs">
+              <h1 className="font-serif text-2xl">Public Contact &amp; Social Configuration</h1>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await postModule(
+                    { module: "branding", settingKey: "contact_info", settingValue: contactForm },
+                    "Contact information saved."
+                  );
+                }}
+                className="admin-card p-6 space-y-4 max-w-3xl"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="c-city" className="block mb-1">Studio City</label>
+                    <input id="c-city" type="text" value={contactForm.city} onChange={(e) => setContactForm({ ...contactForm, city: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                  </div>
+                  <div>
+                    <label htmlFor="c-hours" className="block mb-1">Response Hours (IST)</label>
+                    <input id="c-hours" type="text" value={contactForm.hours} onChange={(e) => setContactForm({ ...contactForm, hours: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                  </div>
+                  <div>
+                    <label htmlFor="c-email" className="block mb-1">Public Email (leave blank until ready)</label>
+                    <input id="c-email" type="email" value={contactForm.publicEmail} onChange={(e) => setContactForm({ ...contactForm, publicEmail: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                  </div>
+                  <div>
+                    <label htmlFor="c-wa" className="block mb-1">WhatsApp Business Number (optional)</label>
+                    <input id="c-wa" type="text" value={contactForm.whatsappNumber} onChange={(e) => setContactForm({ ...contactForm, whatsappNumber: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                  </div>
+                </div>
+                <button type="submit" disabled={!data.isSuperAdmin} className="px-5 py-2 bg-burgundy text-ivory uppercase tracking-[0.14em] disabled:opacity-40 cursor-pointer">
+                  Save Contact Settings
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* WEBSITE GLOBAL SETTINGS */}
+          {section === "settings" && (
+            <div className="space-y-5 text-xs">
+              <h1 className="font-serif text-2xl">Website Studio Settings</h1>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await postModule(
+                    { module: "branding", settingKey: "site_settings", settingValue: siteSettingsForm },
+                    "Global website settings saved."
+                  );
+                }}
+                className="admin-card p-6 space-y-4 max-w-2xl"
+              >
+                <div>
+                  <label htmlFor="s-locale" className="block mb-1">Default Public Language</label>
+                  <select id="s-locale" value={siteSettingsForm.defaultLocale} onChange={(e) => setSiteSettingsForm({ ...siteSettingsForm, defaultLocale: e.target.value })} className="w-full px-3 py-2 bg-[var(--admin-surface)] border border-[var(--admin-border-strong)]">
+                    <option value="en">English (Default)</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="s-copy" className="block mb-1">Footer Copyright Text</label>
+                  <input id="s-copy" type="text" value={siteSettingsForm.footerCopyright} onChange={(e) => setSiteSettingsForm({ ...siteSettingsForm, footerCopyright: e.target.value })} className="w-full px-3 py-2 bg-transparent border border-[var(--admin-border-strong)]" />
+                </div>
+                <button type="submit" disabled={!data.isSuperAdmin} className="px-5 py-2 bg-burgundy text-ivory uppercase tracking-[0.14em] disabled:opacity-40 cursor-pointer">
+                  Save Global Settings
+                </button>
+              </form>
             </div>
           )}
 

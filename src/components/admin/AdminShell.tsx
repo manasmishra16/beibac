@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -154,6 +154,15 @@ export function AdminShell({
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
+  const activeNavRef = useRef<HTMLAnchorElement | null>(null);
+
+  // Automatically reveal the active sidebar item if it sits below the fold
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      activeNavRef.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [pathname]);
 
   // Hydrate persistent sidebar & theme preferences
   useEffect(() => {
@@ -251,7 +260,7 @@ export function AdminShell({
       <aside
         aria-label="Admin Navigation"
         className={cn(
-          "hidden lg:flex flex-col justify-between bg-[var(--admin-sidebar)] text-[var(--admin-sidebar-text)] border-r border-white/10 transition-[width] duration-200 shrink-0 sticky top-0 h-screen",
+          "hidden lg:flex flex-col justify-between bg-[var(--admin-sidebar)] text-[var(--admin-sidebar-text)] border-r border-white/10 transition-[width] duration-200 shrink-0 sticky top-0 h-dvh min-h-0",
           collapsed ? "w-[74px]" : "w-[264px]"
         )}
       >
@@ -289,7 +298,7 @@ export function AdminShell({
               return (
                 <div key={group.title} className="space-y-1">
                   {!collapsed && (
-                    <p className="px-2.5 pb-1 text-[0.62rem] uppercase tracking-[0.2em] text-ivory/45 font-medium">
+                    <p className="px-2.5 pb-1 text-[0.65rem] uppercase tracking-[0.18em] text-ivory/70 font-semibold">
                       {group.title}
                     </p>
                   )}
@@ -304,10 +313,11 @@ export function AdminShell({
                     return (
                       <Link
                         key={`${group.title}-${item.label}`}
+                        ref={active ? activeNavRef : undefined}
                         href={item.href}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "flex items-center justify-between gap-2.5 px-2.5 py-2 text-xs transition-colors",
+                          "flex items-center justify-between gap-2.5 px-2.5 py-2 text-[0.83rem] transition-colors",
                           active
                             ? "bg-burgundy text-ivory font-medium"
                             : "text-ivory/80 hover:bg-white/8 hover:text-ivory"
@@ -320,7 +330,7 @@ export function AdminShell({
                           )}
                         </span>
                         {!collapsed && item.badge && (
-                          <span className="text-[0.58rem] uppercase tracking-[0.12em] text-ivory/45 shrink-0">
+                          <span className="text-[0.6rem] uppercase tracking-[0.12em] text-ivory/70 shrink-0">
                             {item.badge}
                           </span>
                         )}
@@ -363,10 +373,11 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="inline-flex items-center gap-2.5 px-3 py-1.5 admin-surface-alt text-xs text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] transition-colors cursor-pointer max-w-[260px] sm:max-w-xs"
+              className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 admin-surface-alt text-xs text-[var(--admin-text-muted)] hover:border-[var(--admin-accent)] transition-colors cursor-pointer min-w-0 max-w-[128px] sm:max-w-xs"
             >
               <Search className="w-3.5 h-3.5 text-[var(--admin-accent)] shrink-0" aria-hidden="true" />
-              <span className="truncate">Command Centre...</span>
+              <span className="truncate sm:hidden">Search...</span>
+              <span className="truncate hidden sm:inline">Command Centre...</span>
               <kbd className="hidden sm:inline text-[0.62rem] opacity-75 ml-2 font-sans">
                 ⌘K
               </kbd>
@@ -588,7 +599,7 @@ export function AdminShell({
               <div className="mt-4 space-y-5">
                 {NAV_GROUPS.map((g) => (
                   <div key={g.title} className="space-y-1">
-                    <p className="px-2 text-[0.62rem] uppercase tracking-[0.2em] text-ivory/45">
+                    <p className="px-2 text-[0.65rem] uppercase tracking-[0.18em] text-ivory/70 font-semibold">
                       {g.title}
                     </p>
                     {g.items

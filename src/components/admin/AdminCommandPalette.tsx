@@ -40,6 +40,7 @@ export function AdminCommandPalette({
   const [results, setResults] = useState<AdminCommandResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -150,7 +151,22 @@ export function AdminCommandPalette({
             id="admin-command-input"
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIdx(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" && results.length > 0) {
+                e.preventDefault();
+                setActiveIdx((i) => (i + 1) % results.length);
+              } else if (e.key === "ArrowUp" && results.length > 0) {
+                e.preventDefault();
+                setActiveIdx((i) => (i - 1 + results.length) % results.length);
+              } else if (e.key === "Enter" && results[activeIdx]) {
+                e.preventDefault();
+                navigate(results[activeIdx].href);
+              }
+            }}
             placeholder="Search projects, tasks, events, documents, enquiries, or commands..."
             className="w-full bg-transparent text-sm text-[var(--admin-text)] placeholder:text-[var(--admin-text-muted)] focus:outline-none"
           />
@@ -225,12 +241,16 @@ export function AdminCommandPalette({
                 No matching authorised records found.
               </p>
             ) : (
-              results.map((item) => (
+              results.map((item, idx) => (
                 <button
                   key={`${item.entity}-${item.id}`}
                   type="button"
                   onClick={() => navigate(item.href)}
-                  className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-[var(--admin-accent-soft)] transition-colors cursor-pointer"
+                  className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                    idx === activeIdx
+                      ? "bg-[var(--admin-accent-soft)]"
+                      : "hover:bg-[var(--admin-accent-soft)]"
+                  }`}
                 >
                   <div className="min-w-0">
                     <span className="text-[0.62rem] uppercase tracking-[0.16em] text-[var(--admin-accent)] font-medium">

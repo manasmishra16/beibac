@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Manrope } from "next/font/google";
+import { Playfair_Display, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 import { AccessibilityProvider } from "@/components/providers/AccessibilityProvider";
 import { UserPreferencesProvider } from "@/components/providers/UserPreferencesProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
@@ -17,6 +17,13 @@ const playfair = Playfair_Display({
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const devanagari = Noto_Sans_Devanagari({
+  variable: "--font-devanagari",
+  subsets: ["devanagari"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
@@ -80,7 +87,7 @@ export default function RootLayout({
       data-contrast="standard"
       data-font-scale="default"
       data-reduced-motion="false"
-      className={`${playfair.variable} ${manrope.variable} h-full`}
+      className={`${playfair.variable} ${manrope.variable} ${devanagari.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full bg-ivory text-charcoal font-sans antialiased selection:bg-burgundy selection:text-ivory">
