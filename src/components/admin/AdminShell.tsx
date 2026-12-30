@@ -96,11 +96,14 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "Brand Management",
+    title: "Website Studio",
     items: [
+      { label: "Website Overview", href: "/admin/website", icon: Globe },
+      { label: "Visual Editor", href: "/admin/website/editor", icon: Layers },
+      { label: "Pages & Builder", href: "/admin/website/pages", icon: BookOpen },
+      { label: "Press Kit & PDFs", href: "/admin/website/press-kit", icon: FileText, adminOnly: true },
+      { label: "Link Hub (/links)", href: "/admin/website/link-hub", icon: Globe },
       { label: "Media Library", href: "/admin/media", icon: ImageIcon },
-      { label: "Website Content", href: "/admin/settings", icon: Globe },
-      { label: "Journal", href: "/journal", icon: BookOpen, badge: "Public" },
     ],
   },
   {

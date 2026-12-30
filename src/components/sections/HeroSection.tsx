@@ -12,7 +12,16 @@ import { useAccessibility } from "@/components/providers/AccessibilityProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function HeroSection() {
+export interface HeroCmsOverride {
+  heading?: string;
+  subheading?: string;
+  primaryCtaLabel?: string;
+  primaryCtaHref?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+}
+
+export function HeroSection({ cms }: { cms?: HeroCmsOverride }) {
   const { reducedMotion } = useAccessibility();
   const sectionRef = useRef<HTMLElement | null>(null);
   const imageWrapRef = useRef<HTMLDivElement | null>(null);
@@ -98,7 +107,7 @@ export function HeroSection() {
             }}
             className="mt-6 font-serif text-5xl sm:text-6xl lg:text-[4.65rem] font-normal leading-[1.03] tracking-[-0.015em] text-ivory"
           >
-            {BRAND_INFO.heroHeadline}
+            {cms?.heading || BRAND_INFO.heroHeadline}
           </motion.h1>
 
           <motion.p
@@ -111,7 +120,7 @@ export function HeroSection() {
             }}
             className="mt-6 text-base sm:text-lg lg:text-xl text-ivory/90 font-light leading-relaxed max-w-xl"
           >
-            {BRAND_INFO.heroSupporting}
+            {cms?.subheading || BRAND_INFO.heroSupporting}
           </motion.p>
 
           <motion.div
@@ -125,10 +134,10 @@ export function HeroSection() {
             className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-4"
           >
             <Link
-              href="/collections"
+              href={cms?.primaryCtaHref || "/collections"}
               className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-burgundy text-ivory text-xs uppercase tracking-[0.2em] font-medium border border-burgundy hover:bg-burgundy-deep transition-colors duration-300"
             >
-              <span>{BRAND_INFO.heroPrimaryCta}</span>
+              <span>{cms?.primaryCtaLabel || BRAND_INFO.heroPrimaryCta}</span>
               <ArrowRight
                 className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden="true"
@@ -136,10 +145,10 @@ export function HeroSection() {
             </Link>
 
             <Link
-              href="/about"
+              href={cms?.secondaryCtaHref || "/about"}
               className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-charcoal/30 text-ivory text-xs uppercase tracking-[0.2em] font-medium border border-ivory/50 hover:border-ivory hover:bg-ivory/10 transition-colors duration-300"
             >
-              <span>{BRAND_INFO.heroSecondaryCta}</span>
+              <span>{cms?.secondaryCtaLabel || BRAND_INFO.heroSecondaryCta}</span>
             </Link>
           </motion.div>
 
