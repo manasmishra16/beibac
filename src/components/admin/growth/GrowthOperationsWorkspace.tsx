@@ -889,8 +889,8 @@ export function GrowthOperationsWorkspace({
         <div className="admin-card p-6 space-y-4 max-w-2xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Report Type</label>
-              <select value={reportType} onChange={(e) => setReportType(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
+              <label htmlFor="rep-type" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Report Type</label>
+              <select id="rep-type" value={reportType} onChange={(e) => setReportType(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
                 <option>Monthly Digital Performance Report</option>
                 <option>Social Media Performance Report</option>
                 <option>Website Traffic &amp; QR Engagement Report</option>
@@ -899,8 +899,8 @@ export function GrowthOperationsWorkspace({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Language</label>
-              <select value={reportLang} onChange={(e) => setReportLang(e.target.value as "en" | "hi" | "bilingual")} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
+              <label htmlFor="rep-lang" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Language</label>
+              <select id="rep-lang" value={reportLang} onChange={(e) => setReportLang(e.target.value as "en" | "hi" | "bilingual")} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
                 <option value="bilingual">Bilingual (English + हिंदी)</option>
                 <option value="en">English Only</option>
                 <option value="hi">हिंदी (Hindi Only)</option>
@@ -908,23 +908,41 @@ export function GrowthOperationsWorkspace({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Reporting Window</label>
-            <select value={reportDays} onChange={(e) => setReportDays(Number(e.target.value))} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
+            <label htmlFor="rep-window" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Reporting Window</label>
+            <select id="rep-window" value={reportDays} onChange={(e) => setReportDays(Number(e.target.value))} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
               <option value={7}>Last 7 Days</option>
               <option value={30}>Last 30 Days</option>
               <option value={90}>Last 90 Days</option>
               <option value={365}>Last 365 Days (Annual)</option>
             </select>
           </div>
-          <button
-            type="button"
-            disabled={downloadingPdf}
-            onClick={downloadGrowthPdf}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-burgundy text-ivory text-xs uppercase tracking-[0.14em] hover:bg-burgundy-deep cursor-pointer disabled:opacity-60"
-          >
-            <FileText className="w-4 h-4" />
-            {downloadingPdf ? "Rendering A4 PDF..." : "Download Branded Growth PDF"}
-          </button>
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={downloadingPdf}
+              onClick={downloadGrowthPdf}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-burgundy text-ivory text-xs uppercase tracking-[0.14em] hover:bg-burgundy-deep cursor-pointer disabled:opacity-60"
+            >
+              <FileText className="w-4 h-4" />
+              {downloadingPdf ? "Rendering A4 PDF..." : "Download Branded Growth PDF"}
+            </button>
+            <a
+              href={`/api/admin/growth/reports/export?format=xlsx&rangeDays=${reportDays}`}
+              download={`beibac-growth-report-${reportDays}d.xlsx`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-[var(--admin-border)] text-xs uppercase tracking-[0.14em] hover:border-[var(--admin-accent)]"
+            >
+              <Download className="w-4 h-4 text-[var(--admin-accent)]" />
+              Export Excel (.xlsx)
+            </a>
+            <a
+              href={`/api/admin/growth/reports/export?format=csv&rangeDays=${reportDays}`}
+              download={`beibac-growth-report-${reportDays}d.csv`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-[var(--admin-border)] text-xs uppercase tracking-[0.14em] hover:border-[var(--admin-accent)]"
+            >
+              <Download className="w-4 h-4 text-[var(--admin-accent)]" />
+              Export CSV
+            </a>
+          </div>
         </div>
       </div>
     );

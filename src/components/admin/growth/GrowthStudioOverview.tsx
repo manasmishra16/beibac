@@ -61,18 +61,18 @@ interface OAuthStatus {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  CONNECTED: "bg-emerald-700/15 text-emerald-800 border-emerald-700/30",
-  NOT_CONNECTED: "bg-stone-500/15 text-[var(--admin-text-muted)] border-[var(--admin-border)]",
-  PERMISSION_REQUIRED: "bg-amber-700/15 text-amber-800 border-amber-700/30",
-  AWAITING_APPROVAL: "bg-amber-700/15 text-amber-800 border-amber-700/30",
-  SYNC_FAILED: "bg-red-700/15 text-red-700 border-red-700/30",
-  PUBLISHED: "bg-emerald-700/15 text-emerald-800 border-emerald-700/30",
-  APPROVED: "bg-blue-700/15 text-blue-800 border-blue-700/30",
-  SCHEDULED: "bg-purple-700/15 text-purple-800 border-purple-700/30",
-  IN_REVIEW: "bg-amber-700/15 text-amber-800 border-amber-700/30",
-  DRAFT: "bg-stone-500/15 text-[var(--admin-text-muted)] border-[var(--admin-border)]",
-  IDEA: "bg-stone-500/10 text-[var(--admin-text-muted)] border-[var(--admin-border)]",
-  FAILED: "bg-red-700/15 text-red-700 border-red-700/30",
+  CONNECTED: "bg-[var(--admin-sage-soft)] text-[var(--admin-sage)] border-[var(--admin-sage)]/35",
+  NOT_CONNECTED: "bg-[var(--admin-surface-alt)] text-[var(--admin-text)] border-[var(--admin-border)]",
+  PERMISSION_REQUIRED: "bg-[var(--admin-surface-alt)] text-[var(--admin-gold)] border-[var(--admin-gold)]/40",
+  AWAITING_APPROVAL: "bg-[var(--admin-surface-alt)] text-[var(--admin-gold)] border-[var(--admin-gold)]/40",
+  SYNC_FAILED: "bg-[var(--admin-accent-soft)] text-[var(--admin-accent)] border-[var(--admin-accent)]/40",
+  PUBLISHED: "bg-[var(--admin-sage-soft)] text-[var(--admin-sage)] border-[var(--admin-sage)]/35",
+  APPROVED: "bg-[var(--admin-surface-alt)] text-[var(--admin-text)] border-[var(--admin-border-strong)]",
+  SCHEDULED: "bg-[var(--admin-accent-soft)] text-[var(--admin-accent)] border-[var(--admin-accent)]/35",
+  IN_REVIEW: "bg-[var(--admin-surface-alt)] text-[var(--admin-gold)] border-[var(--admin-gold)]/40",
+  DRAFT: "bg-[var(--admin-surface-alt)] text-[var(--admin-text)] border-[var(--admin-border)]",
+  IDEA: "bg-[var(--admin-surface-alt)] text-[var(--admin-text)] border-[var(--admin-border)]",
+  FAILED: "bg-[var(--admin-accent-soft)] text-[var(--admin-accent)] border-[var(--admin-accent)]/40",
 };
 
 export function GrowthStudioOverview({
@@ -465,7 +465,7 @@ export function GrowthStudioOverview({
                 <p className="text-[var(--admin-text-muted)]">{s.notes}</p>
                 <p><strong>Required Scopes:</strong> {s.requiredScopes.join(", ")}</p>
                 {s.missingEnvVars.length > 0 && (
-                  <p className="text-amber-800 dark:text-amber-300">
+                  <p className="text-[var(--admin-gold)]">
                     <strong>Missing Server Env Vars:</strong> {s.missingEnvVars.join(", ")}
                   </p>
                 )}
@@ -634,12 +634,12 @@ export function GrowthStudioOverview({
         <div className="lg:col-span-7 admin-card p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Post Title</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g., Freedom Flex Denim Exhibition Recap" className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+              <label htmlFor="comp-title" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Post Title</label>
+              <input id="comp-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g., Freedom Flex Denim Exhibition Recap" className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
+              <label htmlFor="comp-category" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Category</label>
+              <select id="comp-category" value={category} onChange={(e) => setCategory(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
                 <option value="BRAND_STORY">Brand Story</option>
                 <option value="EXHIBITION">Exhibition Promotion</option>
                 <option value="PRODUCT_LAUNCH">Product Launch</option>
@@ -675,12 +675,13 @@ export function GrowthStudioOverview({
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold uppercase tracking-[0.12em]">Caption / Copy</label>
+              <label htmlFor="comp-caption" className="text-xs font-semibold uppercase tracking-[0.12em]">Caption / Copy</label>
               <span className={`text-xs tabular-nums ${overLimit ? "text-red-700 font-semibold" : "text-[var(--admin-text-muted)]"}`}>
                 {charCount} / {activeSpec.maxChars} ({activeSpec.label})
               </span>
             </div>
             <textarea
+              id="comp-caption"
               rows={6}
               value={captionMaster}
               onChange={(e) => setCaptionMaster(e.target.value)}
@@ -691,23 +692,23 @@ export function GrowthStudioOverview({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Hashtags</label>
-              <input value={hashtagsText} onChange={(e) => setHashtagsText(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+              <label htmlFor="comp-hashtags" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Hashtags</label>
+              <input id="comp-hashtags" value={hashtagsText} onChange={(e) => setHashtagsText(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Schedule Date &amp; Time (IST)</label>
-              <input type="datetime-local" value={scheduledFor} onChange={(e) => setScheduledFor(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+              <label htmlFor="comp-schedule" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Schedule Date &amp; Time (IST)</label>
+              <input id="comp-schedule" type="datetime-local" value={scheduledFor} onChange={(e) => setScheduledFor(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Accessibility Alt Text</label>
-              <input value={altText} onChange={(e) => setAltText(e.target.value)} placeholder="Describe the visual clearly for screen readers" className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+              <label htmlFor="comp-alt" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Accessibility Alt Text</label>
+              <input id="comp-alt" value={altText} onChange={(e) => setAltText(e.target.value)} placeholder="Describe the visual clearly for screen readers" className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Destination URL</label>
-              <input value={destinationUrl} onChange={(e) => setDestinationUrl(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+              <label htmlFor="comp-url" className="block text-xs font-semibold uppercase tracking-[0.12em] mb-1">Destination URL</label>
+              <input id="comp-url" value={destinationUrl} onChange={(e) => setDestinationUrl(e.target.value)} className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
             </div>
           </div>
 
@@ -715,7 +716,7 @@ export function GrowthStudioOverview({
             <button type="button" onClick={() => handleSavePost("DRAFT")} className="px-4 py-2 border border-[var(--admin-border)] text-xs uppercase tracking-[0.14em] cursor-pointer hover:border-[var(--admin-accent)]">
               Save Draft
             </button>
-            <button type="button" onClick={() => handleSavePost("IN_REVIEW")} className="px-4 py-2 border border-amber-700/40 text-amber-800 dark:text-amber-300 text-xs uppercase tracking-[0.14em] cursor-pointer">
+            <button type="button" onClick={() => handleSavePost("IN_REVIEW")} className="px-4 py-2 border border-[var(--admin-gold)] text-[var(--admin-gold)] text-xs uppercase tracking-[0.14em] cursor-pointer">
               Submit For Approval
             </button>
             {isAdmin && (
