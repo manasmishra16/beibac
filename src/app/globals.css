@@ -217,7 +217,7 @@ html[data-reduced-motion="true"] *::after {
   --admin-accent-soft: rgba(104, 45, 64, 0.08);
   --admin-sage: #3B5538;
   --admin-sage-soft: rgba(129, 148, 125, 0.16);
-  --admin-gold: #8C6D32;
+  --admin-gold: #6E521C;
   --admin-shadow: 0 1px 2px rgba(27, 23, 25, 0.04), 0 6px 20px -6px rgba(27, 23, 25, 0.06);
 }
 

@@ -55,10 +55,13 @@ export function IntelligenceOperationsWorkspace({
   const [meetingNotes, setMeetingNotes] = useState("");
   const [meetingAnalysis, setMeetingAnalysis] = useState<Record<string, unknown> | null>(null);
 
-  // Document Index state
+  // Document Index & Multi-Doc Passage Search state
   const [docTitle, setDocTitle] = useState("");
-  const [docText, setDocText] = useState("");
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docVisibility, setDocVisibility] = useState<"PRIVATE" | "TEAM_ONLY" | "PUBLIC">("PRIVATE");
   const [docSearch, setDocSearch] = useState("");
+  const [passages, setPassages] = useState<Array<{ documentId: string; documentTitle: string; visibility: string; pageNumber: number; excerpt: string }>>([]);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -273,58 +276,116 @@ export function IntelligenceOperationsWorkspace({
     );
   }
 
-  // ==================== 4. DOCUMENT KNOWLEDGE CENTRE ====================
+  // ==================== 4. DOCUMENT KNOWLEDGE CENTRE (PDF / DOCX / XLSX / CSV / TXT) ====================
   if (section === "knowledge") {
-    const indexDoc = async (e: React.FormEvent) => {
+    const uploadDoc = async (e: React.FormEvent) => {
       e.preventDefault();
+      if (!docFile) return;
+      setUploadingDoc(true);
       setMsg(null);
-      const res = await fetch("/api/admin/intelligence/briefing", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "index_document", title: docTitle, extracted_text: docText }),
-      });
-      const d = await res.json();
-      if (!res.ok) return setMsg(d.message || "Indexing failed.");
-      setMsg(`Document "${d.document.title}" indexed with prompt-injection sanitization.`);
-      setDocTitle("");
-      setDocText("");
-      await load();
+      try {
+        const fd = new FormData();
+        fd.append("file", docFile);
+        if (docTitle.trim()) fd.append("title", docTitle.trim());
+        fd.append("visibility", docVisibility);
+
+        const res = await fetch("/api/admin/intelligence/documents", { method: "POST", body: fd });
+        const d = await res.json();
+        if (!res.ok) {
+          setMsg(d.message || "Document extraction failed.");
+          return;
+        }
+        setMsg(`Indexed "${d.document.title}" — extracted ${d.pagesExtracted} page(s) into ${d.chunksCreated} searchable passage chunk(s).`);
+        setDocTitle("");
+        setDocFile(null);
+        await load();
+      } finally {
+        setUploadingDoc(false);
+      }
     };
 
-    const filteredDocs = docs.filter((d) =>
-      `${d.title} ${d.extracted_summary}`.toLowerCase().includes(docSearch.toLowerCase())
-    );
+    const searchPassages = async (e: React.FormEvent) => {
+      e.preventDefault();
+      const res = await fetch(`/api/admin/intelligence/documents?q=${encodeURIComponent(docSearch)}`);
+      const d = await res.json();
+      if (d.ok) setPassages(d.passages ?? []);
+    };
+
+    const deleteDoc = async (id: string) => {
+      const res = await fetch(`/api/admin/intelligence/documents?id=${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setMsg("Document index and all derived passage chunks permanently deleted.");
+        await load();
+      }
+    };
 
     return (
       <div className="space-y-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--admin-accent)] font-semibold">Untrusted-Content Sanitized · Permission-Checked</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-[var(--admin-accent)] font-semibold">PDF · DOCX · XLSX · CSV · TXT · Hindi &amp; English</p>
           <h1 className="mt-1">AI Document Knowledge Centre</h1>
           <p className="text-sm text-[var(--admin-text-muted)] mt-1">
-            Document contents are strictly treated as untrusted data and never automatically sent to external LLMs without explicit admin opt-in.
+            Server-side page extraction &amp; passage retrieval with document-level RBAC. Untrusted prompt directives are sanitized; confidential documents are never sent to external LLMs by default.
           </p>
         </div>
         {msg && <div className="p-3 border border-[var(--admin-accent)] bg-[var(--admin-accent-soft)] text-sm">{msg}</div>}
+
         {isAdmin && (
-          <form onSubmit={indexDoc} className="admin-card p-5 space-y-3">
-            <h2 className="text-base font-semibold">Index Authorised Document Text</h2>
-            <input required value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="Document Title (e.g., Exhibition MoU Summary)" className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
-            <textarea required rows={4} value={docText} onChange={(e) => setDocText(e.target.value)} placeholder="Paste extracted PDF/DOCX/TXT content for structured dates & action-item extraction..." className="w-full px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
-            <button type="submit" className="px-4 py-2 bg-burgundy text-ivory text-xs uppercase tracking-[0.14em] cursor-pointer">Index Document</button>
+          <form onSubmit={uploadDoc} className="admin-card p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div>
+              <label htmlFor="doc-file" className="block text-xs font-semibold mb-1">Upload File (PDF, DOCX, XLSX, CSV, TXT)</label>
+              <input id="doc-file" required type="file" accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.md" onChange={(e) => setDocFile(e.target.files?.[0] || null)} className="w-full text-xs" />
+            </div>
+            <div>
+              <label htmlFor="doc-title" className="block text-xs font-semibold mb-1">Custom Title (optional)</label>
+              <input id="doc-title" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="e.g., Partnership MoU 2026" className="w-full px-3 py-1.5 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+            </div>
+            <div>
+              <label htmlFor="doc-vis" className="block text-xs font-semibold mb-1">Access Visibility</label>
+              <select id="doc-vis" value={docVisibility} onChange={(e) => setDocVisibility(e.target.value as "PRIVATE" | "TEAM_ONLY" | "PUBLIC")} className="w-full px-3 py-1.5 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]">
+                <option value="PRIVATE">PRIVATE (Admin Only)</option>
+                <option value="TEAM_ONLY">TEAM_ONLY (All Staff)</option>
+                <option value="PUBLIC">PUBLIC</option>
+              </select>
+            </div>
+            <button type="submit" disabled={uploadingDoc || !docFile} className="px-4 py-2 bg-burgundy text-ivory text-xs uppercase tracking-[0.14em] cursor-pointer disabled:opacity-50">
+              {uploadingDoc ? "Extracting..." : "Extract & Index"}
+            </button>
           </form>
         )}
-        <input aria-label="Search indexed documents" value={docSearch} onChange={(e) => setDocSearch(e.target.value)} placeholder="Search indexed documents..." className="w-full max-w-md px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+
+        <form onSubmit={searchPassages} className="flex gap-2 max-w-xl">
+          <input aria-label="Search across authorised documents" value={docSearch} onChange={(e) => setDocSearch(e.target.value)} placeholder="Search across all authorised PDF, DOCX & XLSX passages..." className="flex-1 px-3 py-2 text-sm border border-[var(--admin-border)] bg-[var(--admin-surface)]" />
+          <button type="submit" className="px-4 py-2 bg-burgundy text-ivory text-xs uppercase cursor-pointer">Search Passages</button>
+        </form>
+
+        {passages.length > 0 && (
+          <div className="space-y-2">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--admin-accent)]">Matched Passages ({passages.length})</h2>
+            {passages.map((p, i) => (
+              <div key={i} className="admin-card p-3.5 text-xs space-y-1">
+                <p className="font-semibold">{p.documentTitle} · <span className="text-[var(--admin-accent)]">Page {p.pageNumber}</span> · {p.visibility}</p>
+                <p className="text-[var(--admin-text-muted)]">{p.excerpt}...</p>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="space-y-3">
-          {filteredDocs.length === 0 ? (
+          {docs.length === 0 ? (
             <div className="admin-card p-8 text-center text-sm text-[var(--admin-text-muted)]"><BookOpen className="w-6 h-6 mx-auto mb-2 text-[var(--admin-accent)]" />No indexed vault documents yet.</div>
           ) : (
-            filteredDocs.map((d) => (
-              <div key={String(d.id)} className="admin-card p-4 space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-semibold text-sm">{String(d.title)}</span>
-                  <span className="text-[var(--admin-accent)] font-semibold">{String(d.visibility)} · {String(d.page_count || 1)}p</span>
+            docs.map((d) => (
+              <div key={String(d.id)} className="admin-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="font-semibold text-sm">{String(d.title)} <span className="text-xs text-[var(--admin-accent)] ml-2">{String(d.visibility)} · {String(d.page_count || 1)} page(s)</span></p>
+                  <p className="text-xs text-[var(--admin-text-muted)]">{String(d.extracted_summary)}</p>
                 </div>
-                <p className="text-xs text-[var(--admin-text-muted)]">{String(d.extracted_summary)}</p>
+                {isAdmin && (
+                  <button type="button" onClick={() => void deleteDoc(String(d.id))} className="px-3 py-1.5 border border-[var(--admin-border)] text-xs uppercase cursor-pointer hover:border-red-700 hover:text-red-700 shrink-0">
+                    Delete Index
+                  </button>
+                )}
               </div>
             ))
           )}
@@ -522,10 +583,30 @@ export function IntelligenceOperationsWorkspace({
         <div className="admin-card p-4"><p className="text-xs text-[var(--admin-text-muted)] uppercase">Est. Cost (INR)</p><p className="text-2xl font-semibold mt-1 tabular-nums">₹{Number(usage.estimatedCostInr ?? 0).toFixed(2)}</p></div>
       </div>
 
-      {/* Controls */}
+      {/* Controls & Privacy Modes */}
       {isAdmin && (
-        <div className="admin-card p-5 space-y-3 text-sm">
-          <h2 className="font-semibold flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-[var(--admin-accent)]" /> Organisation Controls</h2>
+        <div className="admin-card p-5 space-y-4 text-sm">
+          <h2 className="font-semibold flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-[var(--admin-accent)]" /> Privacy Modes &amp; Organisation Controls</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            {[
+              { id: "LOCAL_ONLY", title: "LOCAL ONLY", desc: "100% deterministic PostgreSQL calculations. Zero external AI API calls." },
+              { id: "RESTRICTED_AI", title: "RESTRICTED AI (Default)", desc: "Only redacted aggregated summaries leave the server (no PII or notes)." },
+              { id: "FULL_AUTHORISED_AI", title: "FULL AUTHORISED AI", desc: "Explicitly permitted role-scoped context (never raw DB dumps or secrets)." },
+            ].map((m) => {
+              const active = (prefs.privacy_mode || "RESTRICTED_AI") === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => void updatePref({ privacy_mode: m.id })}
+                  className={`text-left p-3.5 border cursor-pointer ${active ? "border-[var(--admin-accent)] bg-[var(--admin-accent-soft)]" : "border-[var(--admin-border)]"}`}
+                >
+                  <p className="font-semibold uppercase tracking-[0.1em]">{m.title}</p>
+                  <p className="text-[var(--admin-text-muted)] mt-1">{m.desc}</p>
+                </button>
+              );
+            })}
+          </div>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
@@ -542,8 +623,15 @@ export function IntelligenceOperationsWorkspace({
               External Doc Processing: {prefs.allow_external_doc_processing ? "OPTED IN" : "DISABLED (Recommended)"}
             </button>
           </div>
+          {Boolean(data.privacyAudit) && (
+            <div className="p-3.5 bg-[var(--admin-surface-alt)] border border-[var(--admin-border)] text-xs space-y-1">
+              <p><strong>Active Model:</strong> {String((data.privacyAudit as Record<string, unknown>).activeModel)} ({String((data.privacyAudit as Record<string, unknown>).activeProvider)})</p>
+              <p><strong>Data Sent Externally:</strong> {String((data.privacyAudit as Record<string, unknown>).dataTransmittedExternally)}</p>
+              <p><strong>Billing Status:</strong> {String((data.privacyAudit as Record<string, unknown>).billingVerificationStatus)}</p>
+            </div>
+          )}
           <p className="text-xs text-[var(--admin-text-muted)]">
-            Retention Policy: {String(prefs.conversation_retention_days ?? 90)} days · Customer data is never used for model training · Secret keys are never logged.
+            Per-User Daily Quota: {String(prefs.per_user_daily_limit ?? 50)} · Retention: {String(prefs.conversation_retention_days ?? 90)} days · Customer data is never used for model training.
           </p>
         </div>
       )}

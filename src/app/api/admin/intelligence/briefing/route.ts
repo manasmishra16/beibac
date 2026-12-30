@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentAuthSession, hasPermission } from "@/lib/auth/rbac";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getAiProviderStatuses } from "@/lib/ai/providers";
+import { getAiProviderStatuses, getProviderPrivacyAudit, type PrivacyMode } from "@/lib/ai/providers";
 import {
   analyzeMeetingNotes,
   buildOperationalInsights,
@@ -33,14 +33,21 @@ export async function GET() {
   ]);
 
   const monthRows = monthUsageRes.data ?? [];
+  const pref = prefRes.data;
+  const privacyAudit = getProviderPrivacyAudit(
+    pref?.preferred_provider || "AUTO",
+    pref?.preferred_model,
+    ((pref?.privacy_mode as PrivacyMode) || "RESTRICTED_AI")
+  );
 
   return NextResponse.json({
     ok: true,
     overview,
     insights,
     documents: docsRes.data ?? [],
-    preferences: prefRes.data ?? null,
+    preferences: pref ?? null,
     providers: getAiProviderStatuses(),
+    privacyAudit,
     usage: {
       requestsToday: dayUsageRes.count ?? 0,
       requestsThisMonth: monthRows.length,
@@ -139,7 +146,12 @@ export async function PATCH(request: Request) {
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const update: Record<string, unknown> = { updated_by: session.userId, updated_at: new Date().toISOString() };
-  for (const k of ["ai_enabled", "preferred_provider", "preferred_model", "allow_external_doc_processing", "daily_request_limit", "monthly_request_limit", "conversation_retention_days"]) {
+  for (const k of [
+    "ai_enabled", "preferred_provider", "preferred_model", "privacy_mode",
+    "allow_external_doc_processing", "daily_request_limit", "per_user_daily_limit",
+    "monthly_request_limit", "monthly_spend_limit_inr", "public_hourly_rate_limit",
+    "conversation_retention_days",
+  ]) {
     if (body && k in body) update[k] = body[k];
   }
 
