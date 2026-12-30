@@ -7,6 +7,7 @@ import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { FloatingControls } from "@/components/layout/FloatingControls";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { PublicAnalyticsTracker } from "@/components/public/PublicAnalyticsTracker";
+import { AskBeibacWidget } from "@/components/public/AskBeibacWidget";
 
 export default function PublicLayout({
   children,
@@ -28,6 +29,7 @@ export default function PublicLayout({
       <AccessibilityPanel />
       <SearchOverlay />
       <FloatingControls />
+      <AskBeibacWidget />
     </div>
   );
 }

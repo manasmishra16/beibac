@@ -8,6 +8,7 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  Bot,
   Boxes,
   Calendar,
   CalendarClock,
@@ -58,6 +59,7 @@ import {
 import type { AppRole } from "@/lib/supabase/database.types";
 import { BeibacWordmark } from "@/components/brand/BeibacWordmark";
 import { AdminCommandPalette } from "@/components/admin/AdminCommandPalette";
+import { AdminFloatingCopilot } from "@/components/admin/intelligence/AdminFloatingCopilot";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -148,6 +150,20 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Finance", href: "/admin/finance", icon: Wallet, adminOnly: true },
       { label: "Invoices", href: "/admin/invoices", icon: FileText, adminOnly: true },
       { label: "Analytics & Reports", href: "/admin/analytics", icon: BarChart3, adminOnly: true },
+    ],
+  },
+  {
+    title: "BEIBAC Intelligence",
+    items: [
+      { label: "Morning Briefing", href: "/admin/intelligence", icon: Sparkles },
+      { label: "AI Chat", href: "/admin/intelligence/chat", icon: Bot },
+      { label: "Business Insights", href: "/admin/intelligence/insights", icon: TrendingUp },
+      { label: "Proposals & Reports", href: "/admin/intelligence/reports", icon: FileText, adminOnly: true },
+      { label: "Knowledge Centre", href: "/admin/intelligence/knowledge", icon: BookOpen },
+      { label: "Content & Events AI", href: "/admin/intelligence/content", icon: PenSquare },
+      { label: "Meeting Assistant", href: "/admin/intelligence/meetings", icon: ClipboardCheck },
+      { label: "Audit & History", href: "/admin/intelligence/history", icon: Activity },
+      { label: "AI Settings", href: "/admin/intelligence/settings", icon: Settings, adminOnly: true },
     ],
   },
   {
@@ -380,6 +396,7 @@ export function AdminShell({
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
+            aria-label="Logout"
             className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs uppercase tracking-[0.15em] text-ivory/80 hover:bg-burgundy hover:text-ivory transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0 text-gold" aria-hidden="true" />
@@ -686,6 +703,9 @@ export function AdminShell({
         theme={theme}
         onToggleTheme={toggleTheme}
       />
+
+      {/* Context-Aware Floating BEIBAC Intelligence Copilot */}
+      <AdminFloatingCopilot />
     </div>
   );
 }
