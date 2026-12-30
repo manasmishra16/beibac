@@ -2,17 +2,14 @@ import React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
-  getProductBySlug,
-  getPublicProducts,
-  getRelatedProducts,
-} from "@/lib/repositories/content";
+  fetchPublicProductBySlugFromDb,
+  fetchPublicProductsFromDb,
+} from "@/lib/repositories/db-content";
 import { buildPageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProductDetailClient } from "@/components/pages/ProductDetailClient";
 
-export function generateStaticParams() {
-  return getPublicProducts().map((p) => ({ slug: p.slug }));
-}
+export const instant = false;
 
 export async function generateMetadata({
   params,
@@ -20,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await fetchPublicProductBySlugFromDb(slug);
   if (!product) {
     return buildPageMetadata({
       title: "Product Not Found",
@@ -44,10 +41,13 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const [product, allRes] = await Promise.all([
+    fetchPublicProductBySlugFromDb(slug),
+    fetchPublicProductsFromDb(),
+  ]);
   if (!product) notFound();
 
-  const related = getRelatedProducts(product);
+  const related = allRes.products.filter((p) => p.slug !== product.slug).slice(0, 3);
 
   return (
     <div className="pt-28 sm:pt-32 bg-ivory text-charcoal">

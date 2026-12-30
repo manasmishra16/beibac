@@ -1,8 +1,10 @@
 import React from "react";
 import { buildPageMetadata } from "@/lib/seo";
-import { getPublicProducts } from "@/lib/repositories/content";
+import { fetchPublicProductsFromDb } from "@/lib/repositories/db-content";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CollectionsExplorerClient } from "@/components/pages/CollectionsExplorerClient";
+
+export const instant = false;
 
 export const metadata = buildPageMetadata({
   title: "Collections — Adaptive Clothing & Freedom Flex Denim",
@@ -11,8 +13,8 @@ export const metadata = buildPageMetadata({
   path: "/collections",
 });
 
-export default function CollectionsPage() {
-  const products = getPublicProducts();
+export default async function CollectionsPage() {
+  const { products } = await fetchPublicProductsFromDb();
 
   return (
     <div className="pt-28 sm:pt-32 bg-ivory text-charcoal">

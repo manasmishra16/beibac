@@ -189,6 +189,7 @@ export function WebsiteStudioWorkspace({ section }: { section: StudioSectionKey 
   // Press Kit PDF state
   const [pkDoc, setPkDoc] = useState(PRESS_KIT_DOCS[1]);
   const [pkStyle, setPkStyle] = useState<PortfolioStyle>("LUXURY_EDITORIAL");
+  const [pkLang, setPkLang] = useState<"en" | "hi" | "bilingual">("bilingual");
   const [pkSections, setPkSections] = useState<string[]>(PRESS_KIT_SECTIONS);
   const [pkGenerating, setPkGenerating] = useState(false);
 
@@ -259,7 +260,30 @@ export function WebsiteStudioWorkspace({ section }: { section: StudioSectionKey 
   const handleGeneratePdf = async () => {
     if (!data) return;
     setPkGenerating(true);
+    setError(null);
     try {
+      const res = await fetch("/api/admin/website/portfolio-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          documentType: pkDoc,
+          style: pkStyle,
+          language: pkLang,
+          selectedSections: pkSections,
+        }),
+      });
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `beibac-${pkDoc.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${pkLang}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setFeedback(`Generated server-rendered A4 PDF (${pkLang.toUpperCase()}): ${pkDoc}`);
+        return;
+      }
+      // Graceful fallback to client-side jsPDF for English if server Chromium unavailable
       await generateBrandPortfolioPdf({
         documentType: pkDoc,
         title: pkDoc,
@@ -851,7 +875,7 @@ export function WebsiteStudioWorkspace({ section }: { section: StudioSectionKey 
                 <h1 className="font-serif text-2xl sm:text-3xl mt-1">Digital Press Kit &amp; Portfolio Generator</h1>
               </div>
               <div className="admin-card p-6 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label htmlFor="pk-doc-type" className="block mb-1.5 font-medium">Document Type</label>
                     <select id="pk-doc-type" value={pkDoc} onChange={(e) => setPkDoc(e.target.value)} className="w-full px-3 py-2.5 bg-[var(--admin-surface)] border border-[var(--admin-border-strong)]">
@@ -864,6 +888,14 @@ export function WebsiteStudioWorkspace({ section }: { section: StudioSectionKey 
                       <option value="LUXURY_EDITORIAL">Luxury Editorial (Burgundy &amp; Warm Ivory)</option>
                       <option value="MINIMAL_CORPORATE">Minimal Corporate (Charcoal &amp; Crisp White)</option>
                       <option value="SOCIAL_IMPACT">Social Impact (Sage Green &amp; Editorial)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="pk-lang" className="block mb-1.5 font-medium">Language &amp; Devanagari Shaping</label>
+                    <select id="pk-lang" value={pkLang} onChange={(e) => setPkLang(e.target.value as "en" | "hi" | "bilingual")} className="w-full px-3 py-2.5 bg-[var(--admin-surface)] border border-[var(--admin-border-strong)]">
+                      <option value="bilingual">Bilingual (English + हिंदी)</option>
+                      <option value="en">English Only</option>
+                      <option value="hi">Hindi Only (हिंदी — Noto Devanagari)</option>
                     </select>
                   </div>
                 </div>

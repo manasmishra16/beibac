@@ -5,17 +5,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Clock } from "lucide-react";
 import {
-  getArticleBySlug,
-  getPublicArticles,
-  getRelatedArticles,
-} from "@/lib/repositories/content";
+  fetchPublicArticleBySlugFromDb,
+  fetchPublicArticlesFromDb,
+} from "@/lib/repositories/db-content";
 import { buildPageMetadata, getArticleJsonLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { JournalArticleClient } from "@/components/pages/JournalArticleClient";
 
-export function generateStaticParams() {
-  return getPublicArticles().map((a) => ({ slug: a.slug }));
-}
+export const instant = false;
 
 export async function generateMetadata({
   params,
@@ -23,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await fetchPublicArticleBySlugFromDb(slug);
   if (!article) {
     return buildPageMetadata({
       title: "Article Not Found",
@@ -46,10 +43,13 @@ export default async function JournalArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const [article, allRes] = await Promise.all([
+    fetchPublicArticleBySlugFromDb(slug),
+    fetchPublicArticlesFromDb(),
+  ]);
   if (!article) notFound();
 
-  const related = getRelatedArticles(article);
+  const related = allRes.articles.filter((a) => a.slug !== article.slug).slice(0, 2);
   const articleJsonLd = getArticleJsonLd(article);
 
   return (
@@ -115,9 +115,7 @@ export default async function JournalArticlePage({
           </figure>
         )}
 
-        {/* Body + Sticky Table of Contents */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Table of Contents */}
           <aside className="lg:col-span-4 lg:sticky lg:top-28 bg-ivory-warm border border-[var(--beibac-border)] p-6 space-y-4 no-print">
             <p className="text-xs uppercase tracking-[0.22em] text-burgundy font-medium">
               Contents
@@ -141,22 +139,14 @@ export default async function JournalArticlePage({
             </nav>
           </aside>
 
-          {/* Editorial Sections */}
           <div className="lg:col-span-8 space-y-12">
             {article.sections.map((sec) => (
-              <section
-                key={sec.id}
-                id={sec.id}
-                className="space-y-4 scroll-mt-28"
-              >
+              <section key={sec.id} id={sec.id} className="space-y-4 scroll-mt-28">
                 <h2 className="font-serif text-3xl sm:text-4xl text-charcoal leading-snug">
                   {sec.heading}
                 </h2>
                 {sec.paragraphs.map((p, idx) => (
-                  <p
-                    key={idx}
-                    className="text-base sm:text-[1.06rem] text-charcoal-soft leading-[1.8]"
-                  >
+                  <p key={idx} className="text-base sm:text-[1.06rem] text-charcoal-soft leading-[1.8]">
                     {p}
                   </p>
                 ))}
@@ -165,12 +155,9 @@ export default async function JournalArticlePage({
           </div>
         </div>
 
-        {/* Related Articles */}
         {related.length > 0 && (
           <section className="pt-14 hairline-t space-y-6 no-print">
-            <h2 className="font-serif text-3xl text-charcoal">
-              Further Reading
-            </h2>
+            <h2 className="font-serif text-3xl text-charcoal">Further Reading</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {related.map((rel) => (
                 <Link
@@ -184,9 +171,7 @@ export default async function JournalArticlePage({
                   <h3 className="font-serif text-2xl text-charcoal group-hover:text-burgundy transition-colors">
                     {rel.title}
                   </h3>
-                  <p className="text-sm text-charcoal-soft line-clamp-2">
-                    {rel.excerpt}
-                  </p>
+                  <p className="text-sm text-charcoal-soft line-clamp-2">{rel.excerpt}</p>
                 </Link>
               ))}
             </div>

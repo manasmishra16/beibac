@@ -1,9 +1,11 @@
 import React from "react";
 import { buildPageMetadata } from "@/lib/seo";
-import { getPublicArticles } from "@/lib/repositories/content";
+import { fetchPublicArticlesFromDb } from "@/lib/repositories/db-content";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { JournalExplorerClient } from "@/components/pages/JournalExplorerClient";
 import { JOURNAL_HEADER } from "@/data/journal";
+
+export const instant = false;
 
 export const metadata = buildPageMetadata({
   title: "Journal & Knowledge Hub — Adaptive Fashion Essays",
@@ -12,8 +14,8 @@ export const metadata = buildPageMetadata({
   path: "/journal",
 });
 
-export default function JournalPage() {
-  const articles = getPublicArticles();
+export default async function JournalPage() {
+  const { articles } = await fetchPublicArticlesFromDb();
 
   return (
     <div className="pt-28 sm:pt-32 bg-ivory text-charcoal">
