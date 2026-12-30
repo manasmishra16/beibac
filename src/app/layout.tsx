@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Playfair_Display, Manrope } from "next/font/google";
 import { AccessibilityProvider } from "@/components/providers/AccessibilityProvider";
 import { UserPreferencesProvider } from "@/components/providers/UserPreferencesProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { getOrganizationJsonLd, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+const playfair = Playfair_Display({
   variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
 });
@@ -17,7 +17,7 @@ const cormorant = Cormorant_Garamond({
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -80,7 +80,7 @@ export default function RootLayout({
       data-contrast="standard"
       data-font-scale="default"
       data-reduced-motion="false"
-      className={`${cormorant.variable} ${manrope.variable} h-full`}
+      className={`${playfair.variable} ${manrope.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full bg-ivory text-charcoal font-sans antialiased selection:bg-burgundy selection:text-ivory">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireAdminSession } from "@/lib/auth/rbac";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { QualityClient } from "@/components/admin/QualityClient";
 
 export const instant = false;
@@ -10,6 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminQualityPage() {
-  await requireAdminSession("events:read");
-  return <QualityClient />;
+  const session = await requireAdminSession("events:read");
+  return (
+    <AdminShell userEmail={session.email} fullName={session.fullName} roles={session.roles}>
+      <QualityClient />
+    </AdminShell>
+  );
 }

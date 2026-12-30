@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireAdminSession } from "@/lib/auth/rbac";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { VisualWebsiteEditor } from "@/components/admin/website/VisualWebsiteEditor";
 
 export const instant = false;
@@ -10,6 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminWebsiteEditorPage() {
-  await requireAdminSession("events:read");
-  return <VisualWebsiteEditor />;
+  const session = await requireAdminSession("events:read");
+  return (
+    <AdminShell userEmail={session.email} fullName={session.fullName} roles={session.roles}>
+      <VisualWebsiteEditor />
+    </AdminShell>
+  );
 }

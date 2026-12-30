@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireAdminSession } from "@/lib/auth/rbac";
+import { AdminShell } from "@/components/admin/AdminShell";
 import {
   WebsiteStudioWorkspace,
   type StudioSectionKey,
@@ -44,6 +45,10 @@ export default async function AdminWebsiteSectionPage({
   if (!VALID_SECTIONS.has(section as StudioSectionKey)) {
     notFound();
   }
-  await requireAdminSession("events:read");
-  return <WebsiteStudioWorkspace section={section as StudioSectionKey} />;
+  const session = await requireAdminSession("events:read");
+  return (
+    <AdminShell userEmail={session.email} fullName={session.fullName} roles={session.roles}>
+      <WebsiteStudioWorkspace section={section as StudioSectionKey} />
+    </AdminShell>
+  );
 }
